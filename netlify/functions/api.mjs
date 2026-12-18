@@ -41,7 +41,10 @@ export async function tick(){
   const nicks=await rd('nicks',{});
   const jobs=[];
   const ld=new Date(now+2*3600e3);
-  const pt=new L.PrayerTimes(new L.Coordinates(32.8872,13.1913),ld,L.CalculationMethod.MuslimWorldLeague());
+  const prm=L.CalculationMethod.Other();
+  prm.fajrAngle=18.5;prm.ishaAngle=18;
+  prm.adjustments.dhuhr=3;prm.adjustments.maghrib=4;prm.adjustments.isha=1;
+  const pt=new L.PrayerTimes(new L.Coordinates(32.8872,13.1913),ld,prm);
   [['الفجر',pt.fajr],['الظهر',pt.dhuhr],['العصر',pt.asr],['المغرب',pt.maghrib],['العشاء',pt.isha]].forEach(([n,t])=>{
     if(inWin(t.getTime()))for(const r of ['her','him'])jobs.push(send(r,{title:'حان وقت صلاة '+n,body:'🕌 الله يتقبل',tag:'pray'}));
   });
