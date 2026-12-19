@@ -80,12 +80,21 @@ export default async (req) => {
         const n=await rd('nicks',{});n[role]=String(b.nick||'').slice(0,30);await wr('nicks',n);
         return json({ok:true});
       }
+      if(b.action=='test'){
+        const a=await rd('subs',{her:[],him:[]});
+        await send(role,{title:'تجربة 🔔',body:'الإشعارات شغالة عندك',tag:'test'});
+        return json({ok:true,devices:(a[role]||[]).length});
+      }
       if(b.action=='letter'){
         const ls=await rd('letters',[]);ls.push({to:other,at:Number(b.at)});await wr('letters',ls.slice(-50));
         return json({ok:true});
       }
       await send(other,{title:String(b.title||'بيت البراء').slice(0,80),body:String(b.body||'').slice(0,200),tag:'msg'});
       return json({ok:true});
+    }
+    if(new URL(req.url).searchParams.get('debug')){
+      const a=await rd('subs',{her:[],him:[]}),t=await rd('tick',{});
+      return json({devices:{her:(a.her||[]).length,him:(a.him||[]).length},lastTick:t.last?new Date(t.last).toISOString():null,minutesAgo:t.last?Math.round((Date.now()-t.last)/60000):null});
     }
     return json(await tick());
   }catch(e){console.error(e);return json({error:'error'},500)}
